@@ -1,0 +1,39 @@
+---
+title: "Final Project"
+author: "Patrick Kohout and Abraham Carter"
+date: "2026-04-17"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+library(readxl)
+install.packages("car")
+library(car)
+library(tidyverse)
+```
+
+```{r}
+Addiction <- read.csv("Adiction.csv")
+modelAddiction <- lm(sleep_hours~ stress_level + addiction_level + addiction_level * stress_level, data = Addiction)
+Anova(modelAddiction, type = "II")
+
+Addiction %>%
+  group_by(stress_level) %>%
+  summarize(avetime = mean(sleep_hours), setime = sd(sleep_hours)/sqrt(length(sleep_hours)), tstar = qt(1-0.05/2, length(sleep_hours)-1)) %>%
+   ggplot(aes(x = stress_level, y = avetime))+
+  geom_point()+
+  geom_errorbar(aes(ymin = avetime-tstar*setime,ymax=avetime+tstar*setime))+ylim(c(6,7))+labs(x = "Stress Level", y = "Average Hours of Sleep", title = "Correlation Between Stress Level and Hours Slept")
+
+Addiction %>%
+  group_by(addiction_level) %>%
+  summarize(avetime = mean(sleep_hours), setime = sd(sleep_hours)/sqrt(length(sleep_hours)), tstar = qt(1-0.05/2, length(sleep_hours)-1)) %>%
+   ggplot(aes(x = addiction_level, y = avetime))+
+  geom_point()+
+  geom_errorbar(aes(ymin = avetime-tstar*setime,ymax=avetime+tstar*setime))+ylim(c(6,7))+labs(x = "Addiction Level", y = "Average Hours of Sleep", title = "Correlation Between Addiction and Hours Slept")
+
+```
+
